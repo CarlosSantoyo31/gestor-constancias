@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { obtenerSolicitudes, login, type CertificateResponse } from '../services/api';
+import { obtenerSolicitudes, login, descargarConstanciaPDF, type CertificateResponse } from '../services/api';
 
 interface UsuarioSesion {
   id: string;
@@ -93,6 +93,14 @@ export default function Dashboard() {
 
   const cerrarDetalle = () => {
     setDetalle(null);
+  };
+
+  const descargarPDF = async (id: string) => {
+    try {
+      await descargarConstanciaPDF(id);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Error al descargar la constancia');
+    }
   };
 
   const formatDate = (dateStr: string) => {
@@ -280,6 +288,25 @@ export default function Dashboard() {
                     </td>
                     <td className="py-3 px-4 text-center">
                       <button
+                        onClick={() => descargarPDF(s._id)}
+                        className="text-accent-500 hover:text-accent-700 transition-colors mr-3"
+                        title="Descargar constancia en PDF"
+                      >
+                        <svg
+                          className="w-5 h-5 inline-block"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                          />
+                        </svg>
+                      </button>
+                      <button
                         onClick={() => verDetalle(s)}
                         className="text-primary-500 hover:text-primary-700 transition-colors"
                         title="Ver detalle"
@@ -372,12 +399,20 @@ export default function Dashboard() {
                 <span className="font-medium">{formatDate(detalle.fechaCreacion)}</span>
               </div>
             </div>
-            <button
-              onClick={cerrarDetalle}
-              className="w-full mt-6 bg-primary-500 hover:bg-primary-600 text-white font-medium py-2.5 rounded-lg transition-colors text-sm"
-            >
-              Cerrar
-            </button>
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={cerrarDetalle}
+                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 rounded-lg transition-colors text-sm"
+              >
+                Cerrar
+              </button>
+              <button
+                onClick={() => descargarPDF(detalle._id)}
+                className="flex-1 bg-primary-500 hover:bg-primary-600 text-white font-medium py-2.5 rounded-lg transition-colors text-sm"
+              >
+                Descargar PDF
+              </button>
+            </div>
           </div>
         </div>
       )}

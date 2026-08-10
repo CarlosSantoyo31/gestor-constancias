@@ -72,6 +72,28 @@ export const obtenerSolicitudes = (busqueda?: string) => {
 export const obtenerSolicitud = (id: string) =>
   request<{ data: CertificateResponse }>(`/certificates/${id}`);
 
+export const descargarConstanciaPDF = async (id: string): Promise<void> => {
+  const token = localStorage.getItem('token');
+  const res = await fetch(`${API_BASE}/certificates/${id}/pdf`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(data?.mensaje || 'Error al descargar la constancia');
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `constancia-${id}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
+
 export const login = (usuario: string, password: string) =>
   request<LoginResponse>('/auth/login', {
     method: 'POST',

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import CertificateRequest from '../models/CertificateRequest';
+import { generarConstanciaPDF } from '../services/pdf.service';
 
 const generarReferencia = (): string => {
   const num = Math.floor(100000 + Math.random() * 900000);
@@ -78,5 +79,24 @@ export const obtenerSolicitudPorId = async (req: Request, res: Response): Promis
     res.json({ data: solicitud });
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al obtener la solicitud', error });
+  }
+};
+
+export const descargarConstancia = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const solicitud = await CertificateRequest.findById(req.params.id);
+    if (!solicitud) {
+      res.status(404).json({ mensaje: 'Solicitud no encontrada' });
+      return;
+    }
+
+    const pdf = await generarConstanciaPDF(solicitud);
+    const nombreArchivo = `constancia-${solicitud.referencia}.pdf`;
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${nombreArchivo}"`);
+    res.send(pdf);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al generar la constancia', error });
   }
 };

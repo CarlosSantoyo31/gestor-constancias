@@ -25,3 +25,8 @@ Thumbs.db
 
 # Sistema operativo Windows
 Desktop.ini
+
+# Capturas y Documentos
+/screenshots
+README-DESARROLLADOR.pdf
+README-USUARIO.pdf
